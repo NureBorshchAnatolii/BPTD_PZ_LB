@@ -5,7 +5,6 @@ import otp
 
 load_dotenv()
 
-
 def new_key(text):
     seed = input("Seed (Enter - truly random key): ").strip()
     return otp.generate_key(len(text.encode("utf-8")), seed)

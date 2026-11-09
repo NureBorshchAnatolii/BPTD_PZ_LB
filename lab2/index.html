@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RSA Login</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-5" style="max-width: 600px">
+  <h3 class="mb-4">RSA Login</h3>
+
+  <div class="card card-body mb-3">
+    <input id="login" class="form-control mb-2" placeholder="Login (admin)" value="admin">
+    <input id="password" type="password" class="form-control mb-2" placeholder="Password (12345)" value="12345">
+    <button class="btn btn-primary" onclick="send()">Send</button>
+  </div>
+
+  <div id="result"></div>
+  <pre id="log" class="bg-white border p-3 small" style="white-space: pre-wrap; word-break: break-all"></pre>
+</div>
+
+<script>
+const RSA = { name: "RSA-OAEP", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" };
+
+const toB64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const fromB64 = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
+const log = text => document.getElementById("log").textContent += text + "\n\n";
+
+async function send() {
+  document.getElementById("log").textContent = "";
+  const login = document.getElementById("login").value;
+  const password = document.getElementById("password").value;
+
+  const serverKeyB64 = (await (await fetch("/public-key")).json()).key;
+  const serverKey = await crypto.subtle.importKey("spki", fromB64(serverKeyB64), RSA, false, ["encrypt"]);
+  log("Server public key:\n" + serverKeyB64.slice(0, 80) + "...");
+
+  const clientKeys = await crypto.subtle.generateKey(RSA, true, ["encrypt", "decrypt"]);
+  const clientKeyB64 = toB64(await crypto.subtle.exportKey("spki", clientKeys.publicKey));
+  log("Client public key:\n" + clientKeyB64.slice(0, 80) + "...");
+
+  const plain = new TextEncoder().encode(JSON.stringify({ login, password }));
+  const encrypted = toB64(await crypto.subtle.encrypt("RSA-OAEP", serverKey, plain));
+  log("Sent (encrypted):\n" + encrypted);
+
+  const response = await (await fetch("/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ data: encrypted, client_key: clientKeyB64 })
+  })).json();
+  log("Received (encrypted):\n" + response.data);
+
+  const decrypted = await crypto.subtle.decrypt("RSA-OAEP", clientKeys.privateKey, fromB64(response.data));
+  const answer = JSON.parse(new TextDecoder().decode(decrypted));
+  log("Decrypted answer:\n" + JSON.stringify(answer));
+
+  document.getElementById("result").innerHTML =
+    `<div class="alert alert-${answer.ok ? "success" : "danger"}">${answer.message}</div>`;
+}
+</script>
+</body>
+</html>
