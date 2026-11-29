@@ -25,7 +25,6 @@ def broadcast(obj, exclude=None):
 
 
 def new_epoch():
-    """Склад групи змінився – усі учасники запускають новий обмін ключами."""
     global epoch
     epoch += 1
     broadcast({"type": "rekey", "epoch": epoch, "members": list(order)})
@@ -111,7 +110,6 @@ def leave():
 
 @app.get("/server-view")
 def server_view():
-    """Те, що бачить сервер: лише шифротекст."""
     return jsonify(traffic)
 
 if __name__ == "__main__":

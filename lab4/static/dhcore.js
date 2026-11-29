@@ -113,7 +113,7 @@
           this.key, fromHex(m.ct));
         this.emit("chat", { from: m.from, text: td.decode(pt) });
       } catch (e) {
-        this.emit("system", `⚠ Повідомлення від ${m.from} не пройшло перевірку автентичності`);
+        this.emit("system", `Повідомлення від ${m.from} не пройшло перевірку автентичності`);
       }
     }
   }
