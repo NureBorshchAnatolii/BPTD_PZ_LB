@@ -16,13 +16,13 @@
 <div class="container py-4" style="max-width: 1100px">
   <h3 class="mb-1"> Захищений чат: груповий обмін ключами Діффі-Хеллмана</h3>
   <p class="text-muted">Шифрування повідомлень: AES-256-GCM. Сервер бачить лише шифротекст.</p>
-
+ 
   <div id="login" class="card card-body" style="max-width: 420px">
     <input id="name" class="form-control mb-2" placeholder="Ваше ім'я" autofocus>
     <button class="btn btn-primary" onclick="join()">Увійти в чат</button>
     <div id="err" class="text-danger small mt-2"></div>
   </div>
-
+ 
   <div id="chat" class="row g-3 d-none">
     <div class="col-lg-8">
       <div class="card">
@@ -53,7 +53,7 @@
     </div>
   </div>
 </div>
-
+ 
 <script src="/static/dhcore.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -61,20 +61,23 @@ const short = (n) => { const s = n.toString(); return s.length > 40 ? s.slice(0,
 const colors = ["primary", "danger", "success", "warning", "info", "secondary"];
 const userColor = {};
 let token, peer, myName;
-
-$("pA").textContent = DH.A; $("pQ").textContent = short(DH.Q);
+ 
+$("pA").textContent = "—"; $("pQ").textContent = "—";
 $("name").addEventListener("keydown", (e) => e.key === "Enter" && join());
 $("msg").addEventListener("keydown", (e) => e.key === "Enter" && sendMsg());
-
+ 
 function add(html, cls = "") {
   const d = document.createElement("div"); d.className = cls; d.innerHTML = html;
   $("log").appendChild(d); $("log").scrollTop = $("log").scrollHeight;
 }
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
+ 
 function emit(kind, d) {
   if (kind === "system") add("— " + esc(d), "sys");
-  else if (kind === "raw") { const r = document.createElement("div"); r.textContent = d; $("raw").appendChild(r); $("raw").scrollTop = 1e9; }
+  else if (kind === "params") {
+    $("pA").textContent = short(d.A);
+    $("pQ").textContent = short(d.Q) + " (" + d.Q.toString(2).length + " біт)";
+  } else if (kind === "raw") { const r = document.createElement("div"); r.textContent = d; $("raw").appendChild(r); $("raw").scrollTop = 1e9; }
   else if (kind === "chat") {
     const c = (userColor[d.from] ??= colors[Object.keys(userColor).length % colors.length]);
     add(`<b class="text-${c}">${esc(d.from)}:</b> ${esc(d.text)}`);
@@ -89,7 +92,7 @@ function emit(kind, d) {
     $("pK").textContent = ok ? short(d.k) : "—";
   }
 }
-
+ 
 async function join() {
   myName = $("name").value.trim();
   if (!myName) return;
@@ -104,7 +107,7 @@ async function join() {
   es.onerror = () => { es.close(); emit("system", "З'єднання із сервером втрачено"); };
   window.addEventListener("pagehide", () => navigator.sendBeacon("/leave", new Blob([JSON.stringify({ token })], { type: "application/json" })));
 }
-
+ 
 async function sendMsg() {
   const t = $("msg").value.trim();
   if (t && await peer.say(t)) { emit("chat", { from: myName, text: t }); $("msg").value = ""; }
@@ -112,3 +115,4 @@ async function sendMsg() {
 </script>
 </body>
 </html>
+ 

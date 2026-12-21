@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+{% if msg %}<div class="alert alert-warning">{{ msg }}</div>{% endif %}
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h2 class="card-title">{{ product.name }}</h2>
+    <p class="fs-4 mb-2">{{ price }} грн</p>
+    <p>У наявності:
+      <span class="badge {{ 'text-bg-success' if product.stock > 0 else 'text-bg-danger' }}">{{ product.stock }} шт.</span>
+    </p>
+    <form method="post" action="/buy">
+      <button class="btn btn-primary btn-lg" {% if product.stock <= 0 %}disabled{% endif %}>Купити</button>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h2 class="card-title">Пожертва</h2>
+    <form method="post" action="/donate" class="row g-2 align-items-center">
+      <div class="col-auto"><label class="col-form-label" for="amount">Сума, грн:</label></div>
+      <div class="col-auto"><input id="amount" class="form-control" type="number" name="amount" value="50" min="1" step="0.01"></div>
+      <div class="col-auto"><button class="btn btn-success">Пожертвувати</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="alert alert-info">
+  Тестові картки: <code>4242 4242 4242 4242</code> — успіх, <code>4000 0000 0000 0002</code> — відмова
+  (будь-яка майбутня дата й CVV).
+</div>
+{% endblock %}

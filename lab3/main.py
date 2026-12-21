@@ -1,6 +1,5 @@
 import json, os, random, re, struct, zipfile, zlib, io
 from flask import Flask, render_template, request
-from werkzeug.utils import secure_filename
 
 M32 = 0xFFFFFFFF
 
@@ -274,7 +273,7 @@ def index():
             if bits not in ("2", "4", "8"):
                 raise ValueError("Некоректна довжина хешу.")
 
-            filename = secure_filename(file.filename)
+            filename = os.path.basename(file.filename)
             file_kind(filename)
             data = file.read()
             digest = hash_bits(data, int(bits))
@@ -286,7 +285,8 @@ def index():
         "index.html",
         digest=digest,
         filename=filename,
-        error=error
+        error=error,
+        bits=request.form.get("bits", "8")
     )
 
 def run_console():

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+{% if order.status == "pending" %}<meta http-equiv="refresh" content="3">{% endif %}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h2 class="card-title">Результат оплати</h2>
+    {% if order.status == "paid" %}<div class="alert alert-success">✅ Оплата пройшла успішно.</div>
+    {% elif order.status == "failed" %}<div class="alert alert-danger">❌ Оплата не пройшла.</div>
+    {% else %}<div class="alert alert-secondary d-flex align-items-center">
+      <div class="spinner-border spinner-border-sm me-2"></div> Чекаємо підтвердження від LiqPay...</div>{% endif %}
+    <p class="text-muted">Замовлення {{ order.id }} · {{ order.amount }} грн</p>
+    <a class="btn btn-primary" href="/">← На головну</a>
+  </div>
+</div>
+{% endblock %}

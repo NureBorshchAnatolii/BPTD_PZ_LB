@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-body text-center">
+    <h2 class="card-title">{{ description }}</h2>
+    <p class="fs-4">До сплати: <b>{{ amount }} грн</b></p>
+    <form method="post" action="{{ url }}">
+      <input type="hidden" name="data" value="{{ data }}">
+      <input type="hidden" name="signature" value="{{ signature }}">
+      <button class="btn btn-success btn-lg">Оплатити через LiqPay</button>
+    </form>
+    <a class="btn btn-link mt-2" href="/">← Скасувати</a>
+  </div>
+</div>
+{% endblock %}

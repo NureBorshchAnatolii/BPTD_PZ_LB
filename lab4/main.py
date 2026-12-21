@@ -1,11 +1,17 @@
 import json
+import os
 import queue
 import secrets
 import threading
 
 from flask import Flask, Response, jsonify, render_template, request
 
+from dhparams import generate_params
+
 app = Flask(__name__)
+
+Q, A = generate_params(int(os.environ.get("DH_BITS", "512")))
+print(f"[server] Q: {Q.bit_length()} біт, A = {str(A)[:20]}...")
 
 lock = threading.Lock()
 clients = {} 
@@ -27,7 +33,7 @@ def broadcast(obj, exclude=None):
 def new_epoch():
     global epoch
     epoch += 1
-    broadcast({"type": "rekey", "epoch": epoch, "members": list(order)})
+    broadcast({"type": "rekey", "epoch": epoch, "members": list(order), "q": str(Q), "a": str(A)})
     print(f"[server] епоха {epoch}, учасники: {order}")
 
 
